@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 
+import connectDB from "./config/database.js";
+
 const app = express();
 
 // Middlewares globales
@@ -19,7 +21,7 @@ app.get("/", (req, res) => {
   });
 });
 
-// Ruta de salud del servidor
+// Ruta de salud
 app.get("/api/health", (req, res) => {
   res.status(200).json({
     success: true,
@@ -28,9 +30,21 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Puerto del servidor
-const PORT = process.env.PORT || 3000;
+// Iniciar servidor
+const startServer = async () => {
+  try {
+    await connectDB();
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
-});
+    const PORT = process.env.PORT || 3000;
+
+    app.listen(PORT, () => {
+      console.log(`Server running on http://localhost:${PORT}`);
+    });
+
+  } catch (error) {
+    console.error("Error starting server:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();
