@@ -3,10 +3,13 @@ import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { deleteTicket } from "../services/ticketService";
 import { useNotification } from "../context/NotificationContext";
+import { useAuth } from "../context/AuthContext";
 
 const TicketTable = ({ tickets, onTicketDeleted }) => {
     const navigate = useNavigate();
     const { showNotification } = useNotification();
+    const { user } = useAuth();
+    const isAdmin = user?.role === "admin";
     const [ticketToDelete, setTicketToDelete] = useState(null);
     const [deleting, setDeleting] = useState(false);
 
@@ -167,13 +170,14 @@ const TicketTable = ({ tickets, onTicketDeleted }) => {
                                                 Editar
                                             </button>
 
-                                            <button
-                                            onClick={() => handleDelete(ticket._id)}
-                                            className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
-                                            >
-                                                <Trash2 size={16} />
-                                                Eliminar
-                                            </button>
+                                            {isAdmin && (
+                                                <button onClick={() => handleDelete(ticket._id)}
+                                                    className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+                                                >
+                                                    <Trash2 size={16} />
+                                                    Eliminar
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

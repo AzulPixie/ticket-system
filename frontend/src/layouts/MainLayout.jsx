@@ -1,7 +1,19 @@
-import { NavLink, Outlet } from "react-router-dom";
-import { LayoutDashboard, PlusCircle, Ticket, } from "lucide-react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { LayoutDashboard, PlusCircle, Ticket, LogOut, UserCircle, } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import { useNotification } from "../context/NotificationContext";
 
 const MainLayout = () => {
+    const { user, logout } = useAuth();
+    const { showNotification } = useNotification();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        showNotification("Has cerrado sesión correctamente.");
+        navigate("/login");
+    };
+
     const linkClasses = ({ isActive }) =>
     `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition ${
         isActive
@@ -43,14 +55,34 @@ const MainLayout = () => {
 
             {/* Contenido principal */}
             <div className="min-w-0 flex-1">
-                <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6">
+                <header className="flex min-h-16 flex-wrap items-center justify-between gap-4 border-b border-gray-200 bg-white px-6 py-3">
                     <h2 className="font-semibold text-gray-800">
                         Panel de gestión
                     </h2>
 
-                    <span className="text-sm text-gray-500">
-                        Sistema de tickets
-                    </span>
+                    <div className="flex items-center gap-4">
+                        <div className="flex items-center gap-2">
+                            <UserCircle size={22} className="text-gray-500" />
+
+                            <div>
+                                <p className="text-sm font-semibold text-gray-800">
+                                    {user?.username}
+                                </p>
+
+                                <p className="text-xs text-gray-500">
+                                    {user?.role === "admin" ? "Administrador" : "Usuario"}
+                                </p>
+                            </div>
+                        </div>
+
+                        <button
+                            onClick={handleLogout}
+                            className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-600 transition hover:bg-red-50 hover:text-red-600"
+                        >
+                            <LogOut size={17} />
+                            Cerrar sesión
+                        </button>
+                    </div>
                 </header>
 
                 <main className="p-2 sm:p-4 lg:p-6">

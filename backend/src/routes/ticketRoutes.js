@@ -1,4 +1,5 @@
 import express from "express";
+import authorizeRoles from "../middleware/roleMiddleware.js";
 
 import {
     getTickets,
@@ -16,6 +17,6 @@ router.post("/", createTicket);
 router.get("/:id", getTicketById);
 router.put("/:id", updateTicket);
 router.patch("/:id/status", updateTicketStatus);
-router.delete("/:id", deleteTicket);
+router.delete("/:id", authorizeRoles("admin"), deleteTicket);
 
 export default router;

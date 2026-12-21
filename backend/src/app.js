@@ -3,6 +3,8 @@ import cors from "cors";
 import "dotenv/config";
 import connectDB from "./config/database.js";
 import ticketRoutes from "./routes/ticketRoutes.js";
+import authRoutes from "./routes/authRoutes.js";
+import authMiddleware from "./middleware/authMiddleware.js";
 
 const app = express();
 
@@ -11,7 +13,6 @@ app.use(cors({
 }));
 
 app.use(express.json());
-
 app.get("/", (req, res) => {
     res.json({
         message: "Ticket Management API",
@@ -28,7 +29,8 @@ app.get("/api/health", (req, res) => {
 });
 
 
-app.use("/api/tickets", ticketRoutes);
+app.use("/api/tickets", authMiddleware, ticketRoutes);
+app.use("/api/auth", authRoutes);
 
 const startServer = async () => {
     try {

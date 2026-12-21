@@ -7,7 +7,7 @@ import { useNavigate } from "react-router-dom";
 const Dashboard = () => {
     const { tickets, loading, error, refreshTickets } = useTickets();
     const [statusFilter, setStatusFilter] = useState("Todos");
-    const [typeFilter, setTypeFilter] = useState("Todas");
+    const [typeFilter, setTypeFilter] = useState("Todos");
     const filteredTickets = tickets.filter((ticket) => {
         const matchesStatus = statusFilter === "Todos" || ticket.status === statusFilter;
         const matchesType = typeFilter === "Todos" || ticket.type === typeFilter;
