@@ -7,11 +7,11 @@ import { useNavigate } from "react-router-dom";
 const Dashboard = () => {
     const { tickets, loading, error, refreshTickets } = useTickets();
     const [statusFilter, setStatusFilter] = useState("Todos");
-    const [priorityFilter, setPriorityFilter] = useState("Todas");
+    const [typeFilter, setTypeFilter] = useState("Todas");
     const filteredTickets = tickets.filter((ticket) => {
         const matchesStatus = statusFilter === "Todos" || ticket.status === statusFilter;
-        const matchesPriority = priorityFilter === "Todas" || ticket.priority === priorityFilter;
-        return matchesStatus && matchesPriority;
+        const matchesType = typeFilter === "Todos" || ticket.type === typeFilter;
+        return matchesStatus && matchesType;
     });
 
     const totalTickets = tickets.length;
@@ -51,7 +51,7 @@ const Dashboard = () => {
     },
     ];
 
-    if (loading) {
+    if (loading && tickets.length === 0) {
         return (
             <div className="p-6">
                 <p className="text-gray-500">Cargando tickets...</p>
@@ -133,19 +133,20 @@ const Dashboard = () => {
 
                 <div className="flex-1">
                     <label className="mb-2 block text-sm font-medium text-gray-700">
-                        Filtrar por prioridad
+                        Filtrar por tipo
                     </label>
 
                     <select
-                        value={priorityFilter}
-                        onChange={(e) => setPriorityFilter(e.target.value)}
+                        value={typeFilter}
+                        onChange={(e) => setTypeFilter(e.target.value)}
                         className="w-full rounded-xl border border-gray-300 bg-gray-50 p-3 text-sm text-gray-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
                     >
-                        <option value="Todas">Todas las prioridades</option>
-                        <option value="Baja">Baja</option>
-                        <option value="Media">Media</option>
-                        <option value="Alta">Alta</option>
-                        <option value="Crítica">Crítica</option>
+                        <option value="Todos">Todos los tipos</option>
+                        <option value="Incidencia">Incidencia</option>
+                        <option value="Solicitud">Solicitud</option>
+                        <option value="Mantenimiento">Mantenimiento</option>
+                        <option value="Acceso">Acceso</option>
+                        <option value="Otro">Otro</option>
                     </select>
                 </div>
             </div>

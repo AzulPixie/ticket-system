@@ -1,27 +1,44 @@
 import { useNavigate } from "react-router-dom";
+import { useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
 import { deleteTicket } from "../services/ticketService";
+import { useNotification } from "../context/NotificationContext";
 
 const TicketTable = ({ tickets, onTicketDeleted }) => {
     const navigate = useNavigate();
+    const { showNotification } = useNotification();
+    const [ticketToDelete, setTicketToDelete] = useState(null);
+    const [deleting, setDeleting] = useState(false);
 
-    const handleDelete = async (id) => {
-        const confirmed = window.confirm(
-            "¿Estás seguro de que deseas eliminar este ticket?"
-        );
+    const handleDelete = (id) => {
+        setTicketToDelete(id);
+    };
 
-        if (!confirmed) return;
+    const confirmDelete = async () => {
+        if (!ticketToDelete || deleting) return;
 
         try {
-            await deleteTicket(id);
-            alert("Ticket eliminado correctamente.");
+            setDeleting(true);
+
+            await Promise.all([
+                deleteTicket(ticketToDelete),
+                new Promise((resolve) => setTimeout(resolve, 600)),
+            ]);
+
+            showNotification("Ticket eliminado correctamente.", "success");
+
+            setTicketToDelete(null);
             onTicketDeleted();
         } catch (error) {
             console.error("Error al eliminar el ticket:", error);
-            alert(
-            error.response?.data?.message ||
-            "No se pudo eliminar el ticket."
+
+            showNotification(
+                error.response?.data?.message ||
+                    "No se pudo eliminar el ticket.",
+                "error"
             );
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -40,6 +57,46 @@ const TicketTable = ({ tickets, onTicketDeleted }) => {
 
     return (
         <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+            {ticketToDelete && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+                onClick={() => {
+                    if (!deleting) setTicketToDelete(null);
+                }}
+                >
+                    <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95 duration-200"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+
+                        <h2 className="text-lg font-bold text-gray-900 text-center">
+                            ¿Eliminar ticket?
+                        </h2>
+
+                        <p className="mt-2 text-sm text-gray-500 text-center">
+                            ¿Estás seguro de que deseas eliminar este ticket? <br></br> Esta acción no se puede deshacer.
+                        </p>
+
+                        <div className="mt-6 flex justify-end gap-3">
+                            <button
+                            type="button"
+                            disabled={deleting}
+                            onClick={() => setTicketToDelete(null)}
+                            className="rounded-xl border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-100"
+                            >
+                                Cancelar
+                            </button>
+
+                            <button
+                            type="button"
+                            onClick={confirmDelete}
+                            disabled={deleting}
+                            className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                {deleting ? "Eliminando..." : "Eliminar"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
             <div className="flex flex-col gap-2 border-b border-gray-200 p-6 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-lg font-bold text-gray-900">
                     Tickets registrados
